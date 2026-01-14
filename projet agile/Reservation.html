@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulaire Réservation</title>
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background: #f8f8f8; padding: 20px; }
+        form { max-width: 500px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 15px; font-weight: 500; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ddd; border-radius: 5px; }
+        button { background: #d63384; color: white; border: none; padding: 12px; width: 100%; margin-top: 20px; border-radius: 5px; cursor: pointer; transition: background 0.3s; }
+        button:hover { background: #b0286a; }
+        .error { color: #e74c3c; font-size: 0.9em; }
+        .success { color: #27ae60; }
+    </style>
+</head>
+<body>
+    <form id="reservationForm">
+        <h2>Réservez Votre Rendez-vous</h2>
+        
+        <label for="service">Service :</label>
+        <select id="service" required>
+            <option value="">Choisissez un service</option>
+            <option value="coupe">Coupe Femme (50D)</option>
+            <option value="coloration">Coloration (80D)</option>
+            <option value="soin">Soin Capillaire (40D)</option>
+        </select>
+        
+        <label for="date">Date (minimum demain) :</label>
+        <input type="date" id="date" required min="" onchange="updateMinDate(); checkAvailability();">
+        
+        <label for="heure">Heure :</label>
+        <select id="heure" required onchange="checkAvailability();">
+            <option value="">Choisissez une heure</option>
+            <!-- Options générées dynamiquement -->
+        </select>
+        
+        <label for="nom">Nom :</label>
+        <input type="text" id="nom" required>
+        
+        <label for="email">Email :</label>
+        <input type="email" id="email" required>
+        
+        <label for="tel">Téléphone :</label>
+        <input type="tel" id="tel" required>
+        
+        <div id="availabilityMessage"></div>
+        
+        <button type="button" onclick="submitReservation()">Réserver</button>
+    </form>
+
+    <script>
+        // Fonction pour définir la date minimum (demain)
+        function updateMinDate() {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            document.getElementById('date').min = tomorrow.toISOString().split('T')[0];
+        }
+        
+        // Générer les heures disponibles (ex. : 9h-18h, par tranches de 30 min)
+        function generateHours() {
+            const select = document.getElementById('heure');
+            select.innerHTML = '<option value="">Choisissez une heure</option>';
+            for (let h = 9; h < 18; h++) {
+                for (let m = 0; m < 60; m += 30) {
+                    const time = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                    const option = document.createElement('option');
+                    option.value = time;
+                    option.textContent = time;
+                    select.appendChild(option);
+                }
+            }
+        }
+        
+        // Simulation de vérification de disponibilité (remplacez par appel API réel)
+        function checkAvailability() {
+            const date = document.getElementById('date').value;
+            const heure = document.getElementById('heure').value;
+            const message = document.getElementById('availabilityMessage');
+            
+            if (!date || !heure) return;
+            
+            // Exemple : indisponible le 15/10/2023 à 10:00 (simulé)
+            const unavailable = (date === '2023-10-15' && heure === '10:00');
+            
+            if (unavailable) {
+                message.innerHTML = '<p class="error">Créneau indisponible. Choisissez un autre horaire.</p>';
+            } else {
+                message.innerHTML = '<p class="success">Créneau disponible !</p>';
+            }
+        }
+        
+        // Soumission (simulée)
+        function submitReservation() {
+            const form = document.getElementById('reservationForm');
+            if (form.checkValidity()) {
+                alert('Réservation confirmée ! (Envoyez les données à votre serveur pour traitement réel.)');
+                // Ici, envoyez via fetch() à une API (ex. : POST /reservations)
+            } else {
+                alert('Veuillez remplir tous les champs.');
+            }
+        }
+        
+        // Initialisation
+        updateMinDate();
+        generateHours();
+    </script>
+</body>
+</html>
